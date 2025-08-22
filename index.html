@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>panther - advanced osint toolkit</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+  <style>
+
+    
+/* Base Styles */
+:root {
+    --primary-color: #ff0099;
+    --secondary-color: #493240;
+    --background-dark: #0a0a0a;
+    --background-light: #1a1a1a;
+    --text-color: #f0f0f0;
+    --accent-color: #ff66c4;
+    --success-color: #00ff9d;
+    --error-color: #ff3c6e;
+    --warning-color: #ffcc00;
+    --info-color: #00ccff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', monospace;
+}
+
+body {
+    background: linear-gradient(135deg, var(--background-dark), #1a0a1a);
+    color: var(--text-color);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Particles Background */
+#particles-js {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeIn 1s ease-in-out;
+}
+
+header h1 {
+    font-size: 4rem;
+    color: var(--primary-color);
+    text-transform: lowercase;
+    letter-spacing: 3px;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 10px rgba(255, 0, 153, 0.7);
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    opacity: 0.8;
+    letter-spacing: 2px;
+}
+
+/* Categories */
+.categories {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.category {
+    background: rgba(10, 10, 10, 0.7);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 0, 153, 0.3);
+    animation: slideIn 0.5s ease-in-out;
+    backdrop-filter: blur(5px);
+}
+
+.category h2 {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    text-transform: lowercase;
+    letter-spacing: 2px;
+    border-bottom: 1px solid rgba(255, 0, 153, 0.3);
+    padding-bottom: 0.5rem;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+/* Tool Buttons */
+.tool-button {
+    background: linear-gradient(135deg, rgba(73, 50, 64, 0.7), rgba(10, 10, 10, 0.7));
+    color: var(--text-color);
+    border: 1px solid rgba(255, 0, 153, 0.3);
+    border-radius: 5px;
+    padding: 0.8rem 1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+}
+
+.tool-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 0, 153, 0.2), transparent);
+    transition: all 0.5s ease;
+}
+
+.tool-button:hover {
+    background: linear-gradient(135deg, rgba(73, 50, 64, 0.9), rgba(10, 10, 10, 0.9));
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 0, 153, 0.3);
+    border-color: var(--primary-color);
+}
+
+.tool-button:hover::before {
+    left: 100%;
+}
+
+.tool-button:active {
+    transform: translateY(1px);
+}
+
+/* Terminal Section */
+.terminal-section {
+    background: rgba(10, 10, 10, 0.8);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 2rem;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 0, 153, 0.3);
+    animation: fadeIn 1s ease-in-out;
+    backdrop-filter: blur(10px);
+}
+
+.terminal-header {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    padding: 0.5rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.terminal-title {
+    font-weight: bold;
+    text-transform: lowercase;
+}
+
+.terminal-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.terminal-control {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.terminal-control.minimize {
+    background-color: var(--warning-color);
+}
+
+.terminal-control.maximize {
+    background-color: var(--success-color);
+}
+
+.terminal-control.close {
+    background-color: var(--error-color);
+}
+
+.terminal-body {
+    padding: 1rem;
+    min-height: 300px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.terminal-content {
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
+}
+
+.welcome-message {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.ascii-art {
+    font-size: 0.6rem;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    display: inline-block;
+    text-align: left;
+}
+
+.terminal-input-container {
+    display: flex;
+    margin-top: 1rem;
+    align-items: center;
+}
+
+.prompt {
+    color: var(--primary-color);
+    margin-right: 0.5rem;
+    font-weight: bold;
+}
+
+.terminal-input {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    flex-grow: 1;
+    outline: none;
+}
+
+/* Tool Modal */
+.tool-modal {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: linear-gradient(135deg, var(--background-dark), #1a0a1a);
+    margin: 10% auto;
+    padding: 0;
+    width: 80%;
+    max-width: 600px;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--primary-color);
+    animation: modalSlideIn 0.3s ease-in-out;
+}
+
+.modal-header {
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.modal-header h3 {
+    color: var(--text-color);
+    margin: 0;
+    text-transform: lowercase;
+}
+
+.close-modal {
+    color: var(--text-color);
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-modal:hover {
+    color: var(--error-color);
+}
+
+.modal-body {
+    padding: 1rem;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    border-top: 1px solid rgba(255, 0, 153, 0.3);
+}
+
+.modal-footer button {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: var(--text-color);
+    border: none;
+    border-radius: 5px;
+    padding: 0.5rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+}
+
+.modal-footer button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 0, 153, 0.3);
+}
+
+.modal-footer button:active {
+    transform: translateY(1px);
+}
+
+#cancel-tool-btn {
+    background: linear-gradient(135deg, var(--background-light), var(--background-dark));
+    border: 1px solid var(--primary-color);
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--primary-color);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.5rem;
+    background: rgba(10, 10, 10, 0.7);
+    border: 1px solid rgba(255, 0, 153, 0.3);
+    border-radius: 5px;
+    color: var(--text-color);
+    font-family: 'Courier New', monospace;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 5px rgba(255, 0, 153, 0.5);
+}
+
+/* Terminal Output Styling */
+.log-entry {
+    margin-bottom: 0.3rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.log-timestamp {
+    color: var(--info-color);
+    margin-right: 0.5rem;
+}
+
+.result-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(10, 10, 10, 0.5);
+    border-radius: 5px;
+    border-left: 3px solid var(--primary-color);
+}
+
+.result-title {
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.result-data {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.5rem;
+}
+
+.data-item {
+    margin-bottom: 0.5rem;
+}
+
+.data-label {
+    color: var(--accent-color);
+    font-size: 0.9rem;
+}
+
+.data-value {
+    color: var(--text-color);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes modalSlideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Typing Animation */
+.typing {
+    border-right: 2px solid var(--primary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+}
+
+@keyframes typing {
+    from { width: 0 }
+    to { width: 100% }
+}
+
+@keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: var(--primary-color) }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 3rem;
+    }
+    
+    .tools-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 5% auto;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 1rem;
+    }
+    
+    .tools-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Loading Animation */
+.loading {
+    display: inline-block;
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.loading div {
+    position: absolute;
+    border: 4px solid var(--primary-color);
+    opacity: 1;
+    border-radius: 50%;
+    animation: loading 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.loading div:nth-child(2) {
+    animation-delay: -0.5s;
+}
+
+@keyframes loading {
+    0% {
+        top: 36px;
+        left: 36px;
+        width: 0;
+        height: 0;
+        opacity: 1;
+    }
+    100% {
+        top: 0px;
+        left: 0px;
+        width: 72px;
+        height: 72px;
+        opacity: 0;
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(10, 10, 10, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+}
+
+    
+  </style>
+    <div id="particles-js"></div>
+    
+    <div class="container">
+        <header>
+            <h1>panther</h1>
+            <p class="subtitle">advanced osint toolkit</p>
+        </header>
+
+        <div class="categories">
+            <div class="category" id="network-category">
+                <h2>network</h2>
+                <div class="tools-grid">
+                    
+                    <button class="tool-button" data-tool="website_vulnerability_scanner">Website Vulnerability Scanner</button>
+                    
+                    <button class="tool-button" data-tool="website_info_scanner">Website Info Scanner</button>
+                    
+                    <button class="tool-button" data-tool="website_url_scanner">Website Url Scanner</button>
+                    
+                    <button class="tool-button" data-tool="ip_scanner">Ip Scanner</button>
+                    
+                    <button class="tool-button" data-tool="ip_port_scanner">Ip Port Scanner</button>
+                    
+                    <button class="tool-button" data-tool="ip_pinger">Ip Pinger</button>
+                    
+                </div>
+            </div>
+
+            <div class="category" id="osint-category">
+                <h2>osint</h2>
+                <div class="tools-grid">
+                    
+                    <button class="tool-button" data-tool="dox_create">Dox Create</button>
+                    
+                    <button class="tool-button" data-tool="dox_tracker">Dox Tracker</button>
+                    
+                    <button class="tool-button" data-tool="get_image_exif">Get Image Exif</button>
+                    
+                    <button class="tool-button" data-tool="google_dorking">Google Dorking</button>
+                    
+                    <button class="tool-button" data-tool="username_tracker">Username Tracker</button>
+                    
+                    <button class="tool-button" data-tool="email_tracker">Email Tracker</button>
+                    
+                    <button class="tool-button" data-tool="email_lookup">Email Lookup</button>
+                    
+                    <button class="tool-button" data-tool="phone_number_lookup">Phone Number Lookup</button>
+                    
+                    <button class="tool-button" data-tool="ip_lookup">Ip Lookup</button>
+                    
+                    <button class="tool-button" data-tool="instagram_account">Instagram Account</button>
+                    
+                    <button class="tool-button" data-tool="phishing_attack">Phishing Attack</button>
+                    
+                    <button class="tool-button" data-tool="password_zip_cracked_attack">Password Zip Cracked Attack</button>
+                    
+                    <button class="tool-button" data-tool="password_hash_decrypted_attack">Password Hash Decrypted Attack</button>
+                    
+                    <button class="tool-button" data-tool="password_hash_encrypted">Password Hash Encrypted</button>
+                    
+                    <button class="tool-button" data-tool="search_in_database">Search In Database</button>
+                    
+                    <button class="tool-button" data-tool="dark_web_links">Dark Web Links</button>
+                    
+                    <button class="tool-button" data-tool="ip_generator">Ip Generator</button>
+                    
+                </div>
+            </div>
+
+            <div class="category" id="discord-category">
+                <h2>discord</h2>
+                <div class="tools-grid">
+                    
+                    <button class="tool-button" data-tool="discord_token_nuker">Discord Token Nuker</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_info">Discord Token Info</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_joiner">Discord Token Joiner</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_leaver">Discord Token Leaver</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_login">Discord Token Login</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_to_id_and_brute">Discord Token To Id And Brute</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_server_raid">Discord Token Server Raid</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_spammer">Discord Token Spammer</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_delete_friends">Discord Token Delete Friends</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_block_friends">Discord Token Block Friends</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_mass_dm">Discord Token Mass Dm</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_delete_dm">Discord Token Delete Dm</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_status_changer">Discord Token Status Changer</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_language_changer">Discord Token Language Changer</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_house_changer">Discord Token House Changer</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_theme_changer">Discord Token Theme Changer</button>
+                    
+                    <button class="tool-button" data-tool="discord_token_generator">Discord Token Generator</button>
+                    
+                    <button class="tool-button" data-tool="discord_bot_server_nuker">Discord Bot Server Nuker</button>
+                    
+                    <button class="tool-button" data-tool="discord_bot_invite_to_id">Discord Bot Invite To Id</button>
+                    
+                    <button class="tool-button" data-tool="discord_server_info">Discord Server Info</button>
+                    
+                    <button class="tool-button" data-tool="discord_nitro_generator">Discord Nitro Generator</button>
+                    
+                    <button class="tool-button" data-tool="discord_webhook_info">Discord Webhook Info</button>
+                    
+                    <button class="tool-button" data-tool="discord_webhook_delete">Discord Webhook Delete</button>
+                    
+                    <button class="tool-button" data-tool="discord_webhook_spammer">Discord Webhook Spammer</button>
+                    
+                    <button class="tool-button" data-tool="discord_webhook_generator">Discord Webhook Generator</button>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="terminal-section" id="terminal-section">
+            <div class="terminal-header">
+                <span class="terminal-title">panther terminal</span>
+                <div class="terminal-controls">
+                    <span class="terminal-control minimize"></span>
+                    <span class="terminal-control maximize"></span>
+                    <span class="terminal-control close"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div class="terminal-content" id="terminal-content">
+                    <div class="welcome-message">
+                        <pre class="ascii-art">
+ _______  _______  _       _________ _        _______  _______ 
+(  ____ )(  ___  )( (    /|\__   __/( (    /|(  ____ \(  ____ )
+| (    )|| (   ) ||  \  ( |   ) (   |  \  ( || (    \/| (    )|
+| (____)|| (___) ||   \ | |   | |   |   \ | || (__    | (____)|
+|  _____)|  ___  || (\ \) |   | |   | (\ \) ||  __)   |     __)
+| (      | (   ) || | \   |   | |   | | \   || (      | (\ (   
+| )      | )   ( || )  \  |___) (___| )  \  || (____/\| ) \ \__
+|/       |/     \||/    )_)\_______/|/    )_)(_______/|/   \__/
+                                                               
+                        </pre>
+                        <p>welcome to panther - select a tool to begin</p>
+                    </div>
+                </div>
+                <div class="terminal-input-container" id="terminal-input-container" style="display: none;">
+                    <span class="prompt">panther&gt;</span>
+                    <input type="text" id="terminal-input" class="terminal-input" autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tool-modal" id="tool-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Tool Name</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button id="run-tool-btn">run</button>
+                <button id="cancel-tool-btn">cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="/static/js/script.js"></script>
+
+  <script>
+
+    
+// Initialize particles.js for snow effect
+document.addEventListener('DOMContentLoaded', function() {
+    // Configure particles.js
+    particlesJS('particles-js', {
+        "particles": {
+            "number": {
+                "value": 80,
+                "density": {
+                    "enable": true,
+                    "value_area": 800
+                }
+            },
+            "color": {
+                "value": "#ffffff"
+            },
+            "shape": {
+                "type": "circle",
+                "stroke": {
+                    "width": 0,
+                    "color": "#000000"
+                },
+                "polygon": {
+                    "nb_sides": 5
+                }
+            },
+            "opacity": {
+                "value": 0.5,
+                "random": true,
+                "anim": {
+                    "enable": false,
+                    "speed": 1,
+                    "opacity_min": 0.1,
+                    "sync": false
+                }
+            },
+            "size": {
+                "value": 3,
+                "random": true,
+                "anim": {
+                    "enable": false,
+                    "speed": 40,
+                    "size_min": 0.1,
+                    "sync": false
+                }
+            },
+            "line_linked": {
+                "enable": false
+            },
+            "move": {
+                "enable": true,
+                "speed": 2,
+                "direction": "bottom",
+                "random": false,
+                "straight": false,
+                "out_mode": "out",
+                "bounce": false,
+                "attract": {
+                    "enable": false,
+                    "rotateX": 600,
+                    "rotateY": 1200
+                }
+            }
+        },
+        "interactivity": {
+            "detect_on": "canvas",
+            "events": {
+                "onhover": {
+                    "enable": true,
+                    "mode": "repulse"
+                },
+                "onclick": {
+                    "enable": true,
+                    "mode": "push"
+                },
+                "resize": true
+            },
+            "modes": {
+                "repulse": {
+                    "distance": 100,
+                    "duration": 0.4
+                },
+                "push": {
+                    "particles_nb": 4
+                }
+            }
+        },
+        "retina_detect": true
+    });
+
+    // Tool selection and terminal functionality
+    const toolButtons = document.querySelectorAll('.tool-button');
+    const toolModal = document.getElementById('tool-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const runToolBtn = document.getElementById('run-tool-btn');
+    const cancelToolBtn = document.getElementById('cancel-tool-btn');
+    const closeModal = document.querySelector('.close-modal');
+    const terminalContent = document.getElementById('terminal-content');
+    const terminalInputContainer = document.getElementById('terminal-input-container');
+    const terminalInput = document.getElementById('terminal-input');
+    
+    let currentTool = null;
+    let isProcessing = false;
+
+    // Add click event to all tool buttons
+    toolButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const tool = this.getAttribute('data-tool');
+            const displayName = this.textContent;
+            openToolModal(tool, displayName);
+        });
+    });
+
+    // Close modal when clicking the X
+    closeModal.addEventListener('click', function() {
+        toolModal.style.display = 'none';
+    });
+
+    // Close modal when clicking cancel
+    cancelToolBtn.addEventListener('click', function() {
+        toolModal.style.display = 'none';
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function(event) {
+        if (event.target === toolModal) {
+            toolModal.style.display = 'none';
+        }
+    });
+
+    // Run tool when clicking run button
+    runToolBtn.addEventListener('click', function() {
+        if (currentTool && !isProcessing) {
+            runTool(currentTool);
+        }
+    });
+
+    // Function to open tool modal
+    function openToolModal(tool, displayName) {
+        currentTool = tool;
+        modalTitle.textContent = displayName.toLowerCase();
+        
+        // Create form based on tool type
+        let formHtml = '<div class="form-group">';
+        
+        if (tool.includes('ip')) {
+            formHtml += `
+                <label for="ip-input">target ip address:</label>
+                <input type="text" id="ip-input" class="form-control" placeholder="e.g., 192.168.1.1">
+            `;
+        } else if (tool.includes('website')) {
+            formHtml += `
+                <label for="website-input">target website:</label>
+                <input type="text" id="website-input" class="form-control" placeholder="e.g., example.com">
+            `;
+        } else if (tool.includes('email')) {
+            formHtml += `
+                <label for="email-input">target email:</label>
+                <input type="text" id="email-input" class="form-control" placeholder="e.g., user@example.com">
+            `;
+        } else if (tool.includes('phone')) {
+            formHtml += `
+                <label for="phone-input">target phone number:</label>
+                <input type="text" id="phone-input" class="form-control" placeholder="e.g., +1234567890">
+            `;
+        } else if (tool.includes('username') || tool.includes('instagram')) {
+            formHtml += `
+                <label for="username-input">target username:</label>
+                <input type="text" id="username-input" class="form-control" placeholder="e.g., user123">
+            `;
+        } else if (tool.includes('discord') && tool.includes('webhook')) {
+            formHtml += `
+                <label for="webhook-input">webhook url:</label>
+                <input type="text" id="webhook-input" class="form-control" placeholder="e.g., https://discord.com/api/webhooks/...">
+            `;
+        } else if (tool.includes('discord') && tool.includes('token')) {
+            formHtml += `
+                <label for="token-input">discord token:</label>
+                <input type="text" id="token-input" class="form-control" placeholder="e.g., NzI5MjE0M...">
+            `;
+        } else if (tool.includes('password')) {
+            formHtml += `
+                <label for="password-input">target hash/password:</label>
+                <input type="text" id="password-input" class="form-control" placeholder="e.g., 5f4dcc3b5aa765d61d8327deb882cf99">
+            `;
+        } else {
+            formHtml += `
+                <label for="target-input">target:</label>
+                <input type="text" id="target-input" class="form-control" placeholder="Enter target information...">
+            `;
+        }
+        
+        formHtml += '</div>';
+        
+        // Add advanced options for some tools
+        if (['ip_scanner', 'ip_port_scanner', 'website_vulnerability_scanner'].includes(tool)) {
+            formHtml += `
+                <div class="form-group">
+                    <label for="scan-depth">scan depth:</label>
+                    <select id="scan-depth" class="form-control">
+                        <option value="quick">quick scan</option>
+                        <option value="normal" selected>normal scan</option>
+                        <option value="deep">deep scan</option>
+                    </select>
+                </div>
+            `;
+        }
+        
+        modalBody.innerHTML = formHtml;
+        toolModal.style.display = 'block';
+    }
+
+    // Function to run the selected tool
+    function runTool(tool) {
+        // Get input values
+        const inputs = {};
+        const formInputs = modalBody.querySelectorAll('input, select');
+        formInputs.forEach(input => {
+            inputs[input.id] = input.value;
+        });
+        
+        // Close the modal
+        toolModal.style.display = 'none';
+        
+        // Clear terminal and show welcome message
+        terminalContent.innerHTML = '';
+        
+        // Scroll to terminal section
+        document.getElementById('terminal-section').scrollIntoView({ behavior: 'smooth' });
+        
+        // Show tool name in terminal
+        const toolNameDisplay = document.createElement('div');
+        toolNameDisplay.className = 'log-entry';
+        toolNameDisplay.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #ff0099;">panther</span> > running tool: <span style="color: #ff66c4;">${tool.replace(/_/g, ' ')}</span>`;
+        terminalContent.appendChild(toolNameDisplay);
+        
+        // Show initializing message
+        const initMsg = document.createElement('div');
+        initMsg.className = 'log-entry';
+        initMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> initializing modules...`;
+        terminalContent.appendChild(initMsg);
+        
+        // Set processing flag
+        isProcessing = true;
+        
+        // Make API call to run the tool
+        setTimeout(() => {
+            fetch('/run_tool', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    tool: tool,
+                    inputs: inputs
+                }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Display logs
+                if (data.logs && data.logs.length > 0) {
+                    data.logs.forEach((log, index) => {
+                        setTimeout(() => {
+                            const logEntry = document.createElement('div');
+                            logEntry.className = 'log-entry';
+                            logEntry.innerHTML = log;
+                            terminalContent.appendChild(logEntry);
+                            terminalContent.scrollTop = terminalContent.scrollHeight;
+                        }, index * 300); // Stagger the log entries for effect
+                    });
+                }
+                
+                // After logs are displayed, show the results
+                setTimeout(() => {
+                    // Display results
+                    if (data.status === 'success') {
+                        const resultSection = document.createElement('div');
+                        resultSection.className = 'result-section';
+                        
+                        let resultHtml = `<div class="result-title">results for ${data.tool}</div>`;
+                        resultHtml += '<div class="result-data">';
+                        
+                        // Format the data
+                        for (const [key, value] of Object.entries(data.data)) {
+                            if (Array.isArray(value)) {
+                                resultHtml += `
+                                    <div class="data-item" style="grid-column: 1 / -1;">
+                                        <div class="data-label">${key.replace(/_/g, ' ')}:</div>
+                                        <div class="data-value">${value.join(', ')}</div>
+                                    </div>
+                                `;
+                            } else {
+                                resultHtml += `
+                                    <div class="data-item">
+                                        <div class="data-label">${key.replace(/_/g, ' ')}:</div>
+                                        <div class="data-value">${value}</div>
+                                    </div>
+                                `;
+                            }
+                        }
+                        
+                        resultHtml += '</div>';
+                        resultSection.innerHTML = resultHtml;
+                        terminalContent.appendChild(resultSection);
+                        
+                        // Show completion message
+                        const completionMsg = document.createElement('div');
+                        completionMsg.className = 'log-entry';
+                        completionMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #00ff9d;">operation completed successfully.</span>`;
+                        terminalContent.appendChild(completionMsg);
+                    } else {
+                        // Show error message
+                        const errorMsg = document.createElement('div');
+                        errorMsg.className = 'log-entry';
+                        errorMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #ff3c6e;">error: ${data.message}</span>`;
+                        terminalContent.appendChild(errorMsg);
+                    }
+                    
+                    // Show input prompt
+                    terminalInputContainer.style.display = 'flex';
+                    terminalInput.focus();
+                    
+                    // Reset processing flag
+                    isProcessing = false;
+                    
+                    // Scroll to bottom of terminal
+                    terminalContent.scrollTop = terminalContent.scrollHeight;
+                }, (data.logs ? data.logs.length : 0) * 300 + 500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'log-entry';
+                errorMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #ff3c6e;">error: connection failed</span>`;
+                terminalContent.appendChild(errorMsg);
+                isProcessing = false;
+            });
+        }, 1000); // Simulate initial delay
+    }
+
+    // Handle terminal input
+    terminalInput.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            const command = this.value.trim().toLowerCase();
+            
+            // Add command to terminal
+            const commandEntry = document.createElement('div');
+            commandEntry.className = 'log-entry';
+            commandEntry.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #ff0099;">panther</span> > ${command}`;
+            terminalContent.appendChild(commandEntry);
+            
+            // Process command
+            if (command === 'clear' || command === 'cls') {
+                terminalContent.innerHTML = '';
+            } else if (command === 'help') {
+                const helpMsg = document.createElement('div');
+                helpMsg.className = 'log-entry';
+                helpMsg.innerHTML = `
+                    <span class="log-timestamp">[${getCurrentTime()}]</span> available commands:<br>
+                    - <span style="color: #ff66c4;">clear</span>: clear terminal<br>
+                    - <span style="color: #ff66c4;">help</span>: show this help message<br>
+                    - <span style="color: #ff66c4;">tools</span>: list available tools<br>
+                    - <span style="color: #ff66c4;">exit</span>: exit terminal
+                `;
+                terminalContent.appendChild(helpMsg);
+            } else if (command === 'tools') {
+                const toolsMsg = document.createElement('div');
+                toolsMsg.className = 'log-entry';
+                toolsMsg.innerHTML = `
+                    <span class="log-timestamp">[${getCurrentTime()}]</span> available tools:<br>
+                    <span style="color: #ff66c4;">network tools:</span> ip scanner, ip lookup, website scanner...<br>
+                    <span style="color: #ff66c4;">osint tools:</span> dox create, username tracker, email lookup...<br>
+                    <span style="color: #ff66c4;">discord tools:</span> webhook spammer, token info, server raid...<br>
+                    <br>use the buttons above to access specific tools.
+                `;
+                terminalContent.appendChild(toolsMsg);
+            } else if (command === 'exit') {
+                const exitMsg = document.createElement('div');
+                exitMsg.className = 'log-entry';
+                exitMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> exiting terminal...`;
+                terminalContent.appendChild(exitMsg);
+                
+                setTimeout(() => {
+                    terminalContent.innerHTML = `
+                        <div class="welcome-message">
+                            <pre class="ascii-art">
+ _______  _______  _       _________ _        _______  _______ 
+(  ____ )(  ___  )( (    /|\__   __/( (    /|(  ____ \(  ____ )
+| (    )|| (   ) ||  \  ( |   ) (   |  \  ( || (    \/| (    )|
+| (____)|| (___) ||   \ | |   | |   |   \ | || (__    | (____)|
+|  _____)|  ___  || (\ \) |   | |   | (\ \) ||  __)   |     __)
+| (      | (   ) || | \   |   | |   | | \   || (      | (\ (   
+| )      | )   ( || )  \  |___) (___| )  \  || (____/\| ) \ \__
+|/       |/     \||/    )_)\_______/|/    )_)(_______/|/   \__/
+                                                               
+                            </pre>
+                            <p>welcome to panther - select a tool to begin</p>
+                        </div>
+                    `;
+                    terminalInputContainer.style.display = 'none';
+                }, 1000);
+            } else {
+                const unknownMsg = document.createElement('div');
+                unknownMsg.className = 'log-entry';
+                unknownMsg.innerHTML = `<span class="log-timestamp">[${getCurrentTime()}]</span> <span style="color: #ff3c6e;">unknown command: ${command}</span>`;
+                terminalContent.appendChild(unknownMsg);
+            }
+            
+            // Clear input and scroll to bottom
+            this.value = '';
+            terminalContent.scrollTop = terminalContent.scrollHeight;
+        }
+    });
+
+    // Helper function to get current time
+    function getCurrentTime() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        return `${hours}:${minutes}:${seconds}`;
+    }
+
+    // Add animation to category headers
+    document.querySelectorAll('.category h2').forEach((header, index) => {
+        header.style.animationDelay = `${index * 0.2}s`;
+    });
+
+    // Add staggered animation to tool buttons
+    document.querySelectorAll('.tool-button').forEach((button, index) => {
+        button.style.animationDelay = `${0.1 + (index * 0.05)}s`;
+    });
+});
+
+    
+  </script>
+</body>
+</html>
